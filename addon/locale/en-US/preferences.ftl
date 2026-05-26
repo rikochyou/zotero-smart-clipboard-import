@@ -1,0 +1,9 @@
+pref-title = Smart Clipboard Import Settings
+pref-llm-endpoint = API Endpoint
+pref-llm-endpoint-help = Enter the full Chat Completions URL, e.g. https://api.openai.com/v1/chat/completions. Entering only https://api.openai.com/v1 will cause 404.
+pref-llm-apikey = API Key
+pref-llm-model = Model
+pref-test-connection = Test Connection
+pref-copy-test-log = Copy Log
+pref-test-status-idle = Enter endpoint, API key, and model, then click “Test Connection”.
+pref-help = { $name } Build { $version } { $time }

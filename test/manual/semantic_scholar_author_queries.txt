@@ -1,0 +1,19 @@
+# Semantic Scholar 作者查询手工测试样例
+#
+# 建议先把“最多导入”设为 3 或 5，确认预览流程正常后再放大数量。
+
+Geoffrey Hinton
+
+Yann LeCun
+
+Michael Jordan
+
+Michael I. Jordan
+
+Wei Wang
+
+Jian Tang
+
+Fei-Fei Li
+
+Yoshua Bengio

@@ -1,0 +1,10 @@
+10.0000/not-a-real-doi
+
+@article{missing_title_for_repair,
+  author = {Repair, Alice},
+  journal = {Journal of Repair Tests},
+  year = {2024},
+  doi = {10.0000/not-a-real-doi}
+}
+
+Smith 2020 test paper

@@ -1,0 +1,22 @@
+@article{lecun2015deep,
+  title = {Deep learning},
+  author = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+  journal = {Nature},
+  volume = {521},
+  number = {7553},
+  pages = {436--444},
+  year = {2015},
+  doi = {10.1038/nature14539}
+}
+
+10.1038/nature14539
+
+https://doi.org/10.1145/3366423.3380130
+
+arXiv:1706.03762
+
+PMID: 31452104
+
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia Polosukhin. "Attention is all you need." Advances in Neural Information Processing Systems 30 (2017).
+
+Brown, Tom B., Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, et al. "Language models are few-shot learners." Advances in Neural Information Processing Systems 33 (2020): 1877-1901.

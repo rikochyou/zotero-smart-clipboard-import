@@ -1,0 +1,23 @@
+Corrected DOI:
+10.1038/nature14539
+
+Corrected BibTeX:
+@article{lecun2015deep,
+  title = {Deep learning},
+  author = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+  journal = {Nature},
+  volume = {521},
+  number = {7553},
+  pages = {436--444},
+  year = {2015},
+  doi = {10.1038/nature14539}
+}
+
+Manual fields:
+itemType = journalArticle
+title = Deep learning
+authors = Yann LeCun; Yoshua Bengio; Geoffrey Hinton
+year = 2015
+publication = Nature
+pages = 436--444
+doi = 10.1038/nature14539

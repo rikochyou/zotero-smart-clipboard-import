@@ -1,0 +1,103 @@
+<linkset>
+  <html:link rel="localization" href="__addonRef__-preferences.ftl" />
+</linkset>
+<groupbox
+  onload="Zotero.__addonInstance__.hooks.onPrefsEvent('load', { window })"
+>
+  <label><html:h2 data-l10n-id="pref-title"></html:h2></label>
+
+  <hbox align="center">
+    <html:label
+      for="zotero-prefpane-__addonRef__-llmEndpoint"
+      data-l10n-id="pref-llm-endpoint"
+      style="width: 100px;"
+    ></html:label>
+    <html:input
+      type="text"
+      id="zotero-prefpane-__addonRef__-llmEndpoint"
+      preference="extensions.zotero.smartclipboardimport.llmEndpoint"
+      flex="1"
+      placeholder="https://api.openai.com/v1/chat/completions"
+    ></html:input>
+  </hbox>
+  <hbox align="center">
+    <html:span style="width: 100px;"></html:span>
+    <html:small
+      data-l10n-id="pref-llm-endpoint-help"
+      style="opacity: 0.8;"
+    ></html:small>
+  </hbox>
+
+  <hbox align="center">
+    <html:label
+      for="zotero-prefpane-__addonRef__-llmApiKey"
+      data-l10n-id="pref-llm-apikey"
+      style="width: 100px;"
+    ></html:label>
+    <html:input
+      type="password"
+      id="zotero-prefpane-__addonRef__-llmApiKey"
+      preference="extensions.zotero.smartclipboardimport.llmApiKey"
+      flex="1"
+      placeholder="sk-..."
+    ></html:input>
+  </hbox>
+
+  <hbox align="center">
+    <html:label
+      for="zotero-prefpane-__addonRef__-llmModel"
+      data-l10n-id="pref-llm-model"
+      style="width: 100px;"
+    ></html:label>
+    <html:input
+      type="text"
+      id="zotero-prefpane-__addonRef__-llmModel"
+      preference="extensions.zotero.smartclipboardimport.llmModel"
+      flex="1"
+      placeholder="gpt-4o-mini"
+    ></html:input>
+  </hbox>
+
+  <hbox align="center">
+    <html:span style="width: 100px;"></html:span>
+    <html:button
+      type="button"
+      id="zotero-prefpane-__addonRef__-testConnection"
+      data-l10n-id="pref-test-connection"
+    ></html:button>
+    <html:button
+      type="button"
+      id="zotero-prefpane-__addonRef__-copyConnectionLog"
+      data-l10n-id="pref-copy-test-log"
+      style="margin-left: 8px;"
+    ></html:button>
+  </hbox>
+
+  <hbox align="center">
+    <html:span style="width: 100px;"></html:span>
+    <html:textarea
+      id="zotero-prefpane-__addonRef__-testConnectionStatus"
+      data-l10n-id="pref-test-status-idle"
+      readonly="readonly"
+      spellcheck="false"
+      style="box-sizing: border-box; white-space: pre-wrap; min-height: 110px; max-height: 220px; overflow: auto; border: 1px solid #d7d7db; border-radius: 6px; padding: 8px; width: 100%; background: #f6f6f6; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace; font-size: 12px;"
+    ></html:textarea>
+  </hbox>
+
+  <separator />
+
+  <html:p>
+    <html:strong>Usage:</html:strong>
+    <html:ol>
+      <html:li>Copy a DOI, URL, BibTeX, or citation text anywhere</html:li>
+      <html:li>Press <html:strong>Ctrl+Alt+V</html:strong> in Zotero</html:li>
+      <html:li>Or right-click in library and select "Import from Clipboard"</html:li>
+    </html:ol>
+  </html:p>
+</groupbox>
+<vbox>
+  <html:label
+    data-l10n-id="pref-help"
+    data-l10n-args='{"time": "__buildTime__","name": "__addonName__","version":"__buildVersion__"}'
+  ></html:label>
+</vbox>

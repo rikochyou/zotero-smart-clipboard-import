@@ -1,0 +1,9 @@
+pref-title = 智能剪切板导入设置
+pref-llm-endpoint = API 地址
+pref-llm-endpoint-help = 请填写完整的 Chat Completions 地址，例如 https://api.openai.com/v1/chat/completions。只填 https://api.openai.com/v1 会导致 404。
+pref-llm-apikey = API 密钥
+pref-llm-model = 模型
+pref-test-connection = 测试连接
+pref-copy-test-log = 复制日志
+pref-test-status-idle = 填好 API 地址、密钥和模型后，点击“测试连接”。
+pref-help = { $name } Build { $version } { $time }

@@ -1,0 +1,70 @@
+@article{missing_title_should_error,
+  author = {Tester, Alice},
+  journal = {Journal of Metadata Testing},
+  year = {2020},
+  doi = {10.0000/not-a-real-doi}
+}
+
+@article{invalid_doi_should_error,
+  title = {A normal length title with an invalid DOI},
+  author = {Tester, Bob},
+  journal = {Journal of Metadata Testing},
+  year = {2022},
+  pages = {12--20},
+  doi = {not-a-doi}
+}
+
+@article{future_year_should_warn,
+  title = {A future dated metadata quality case},
+  author = {Future, Carol},
+  journal = {Journal of Future Results},
+  year = {2099},
+  pages = {1--9},
+  doi = {10.1038/nature14539}
+}
+
+@article{old_year_should_info,
+  title = {An old metadata quality case for historical literature},
+  author = {Archive, David},
+  journal = {Historical Testing Quarterly},
+  year = {1899},
+  pages = {55--72}
+}
+
+@article{missing_publication_should_warn,
+  title = {A journal article without a journal name},
+  author = {Venue, Eve},
+  year = {2021},
+  pages = {101--109}
+}
+
+@article{bad_pages_should_warn,
+  title = {A metadata quality case with abnormal pages},
+  author = {Pages, Frank},
+  journal = {Journal of Page Formats},
+  year = {2021},
+  pages = {abc--??}
+}
+
+@article{conference_like_type_should_warn,
+  title = {Proceedings of the 2024 International Conference on Metadata Automation},
+  author = {Conference, Grace},
+  journal = {Proceedings of the International Conference on Metadata Automation},
+  year = {2024},
+  pages = {10--18}
+}
+
+@article{too_many_authors_should_warn,
+  title = {A metadata quality case with an unusually long author list},
+  author = {Author01, A and Author02, B and Author03, C and Author04, D and Author05, E and Author06, F and Author07, G and Author08, H and Author09, I and Author10, J and Author11, K and Author12, L and Author13, M and Author14, N and Author15, O and Author16, P and Author17, Q and Author18, R and Author19, S and Author20, T and Author21, U},
+  journal = {Journal of Very Large Collaborations},
+  year = {2023},
+  pages = {1--5}
+}
+
+@article{short_title_should_warn,
+  title = {AI},
+  author = {Short, Henry},
+  journal = {Brief Titles},
+  year = {2023}
+}
