@@ -1,4 +1,10 @@
 import { getPref } from "./prefs";
+import {
+  createAbortError,
+  createCompatibleAbortController,
+  getAbortSignalForFetch,
+  isAbortError,
+} from "./abort";
 
 const OPENALEX_HOST = "api.openalex.org";
 const SEMANTIC_SCHOLAR_HOST = "api.semanticscholar.org";
@@ -136,10 +142,18 @@ async function requestWithTimeout(
   init: RequestInit,
   timeoutMs: number,
 ): Promise<Response> {
-  const controller = new AbortController();
+  const controller = createCompatibleAbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetch(url, {
+      ...init,
+      signal: getAbortSignalForFetch(controller.signal),
+    });
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw createAbortError("Request timed out.");
+    }
+    throw error;
   } finally {
     clearTimeout(timer);
   }
