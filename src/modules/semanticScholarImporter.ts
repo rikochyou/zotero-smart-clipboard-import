@@ -320,8 +320,12 @@ export function openSemanticScholarAuthorDialog(): void {
     loadCallback: () => {
       updateStatus(dialog, getString("s2-status-ready"), 0);
       getInput(dialog, AUTHOR_INDEX_ID)?.addEventListener("input", () => {
-        const selected = Number(getInput(dialog, AUTHOR_INDEX_ID)?.value || "1");
-        const radio = getResultsContainer(dialog)?.querySelector<HTMLInputElement>(
+        const selected = Number(
+          getInput(dialog, AUTHOR_INDEX_ID)?.value || "1",
+        );
+        const radio = getResultsContainer(
+          dialog,
+        )?.querySelector<HTMLInputElement>(
           `input[name="${AUTHOR_SELECTION_NAME}"][value="${selected}"]`,
         );
         if (radio) {
@@ -348,8 +352,13 @@ function getInput(dialog: DialogHelper, id: string): HTMLInputElement | null {
   return dialog.window?.document.getElementById(id) as HTMLInputElement | null;
 }
 
-function getTextArea(dialog: DialogHelper, id: string): HTMLTextAreaElement | null {
-  return dialog.window?.document.getElementById(id) as HTMLTextAreaElement | null;
+function getTextArea(
+  dialog: DialogHelper,
+  id: string,
+): HTMLTextAreaElement | null {
+  return dialog.window?.document.getElementById(
+    id,
+  ) as HTMLTextAreaElement | null;
 }
 
 function getResultsContainer(dialog: DialogHelper): HTMLDivElement | null {
@@ -363,7 +372,9 @@ function getButton(dialog: DialogHelper, id: string): HTMLButtonElement | null {
 }
 
 function getStatus(dialog: DialogHelper): HTMLDivElement | null {
-  return dialog.window?.document.getElementById(STATUS_ID) as HTMLDivElement | null;
+  return dialog.window?.document.getElementById(
+    STATUS_ID,
+  ) as HTMLDivElement | null;
 }
 
 function getProgress(dialog: DialogHelper): HTMLProgressElement | null {
@@ -413,7 +424,8 @@ function appendLog(
     return;
   }
   const now = new Date().toLocaleTimeString();
-  const prefix = type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
+  const prefix =
+    type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
   log.value += `${log.value ? "\n" : ""}${now} ${prefix} ${message}`;
   log.scrollTop = log.scrollHeight;
 }
@@ -450,11 +462,7 @@ async function searchAuthorsFromDialog(dialog: DialogHelper): Promise<void> {
 
   setBusy(dialog, true);
   try {
-    updateStatus(
-      dialog,
-      getString("s2-search-start", { args: { query } }),
-      5,
-    );
+    updateStatus(dialog, getString("s2-search-start", { args: { query } }), 5);
     const authors = await searchAuthors(query);
     authorResults.set(dialog, authors);
     renderAuthorResults(dialog, authors);
@@ -476,7 +484,9 @@ async function searchAuthorsFromDialog(dialog: DialogHelper): Promise<void> {
   } catch (error: any) {
     updateStatus(
       dialog,
-      getString("s2-error", { args: { message: error.message || String(error) } }),
+      getString("s2-error", {
+        args: { message: error.message || String(error) },
+      }),
       100,
       "fail",
     );
@@ -574,7 +584,9 @@ async function importSelectedAuthorPapers(dialog: DialogHelper): Promise<void> {
   } catch (error: any) {
     updateStatus(
       dialog,
-      getString("s2-error", { args: { message: error.message || String(error) } }),
+      getString("s2-error", {
+        args: { message: error.message || String(error) },
+      }),
       100,
       "fail",
     );
@@ -589,14 +601,11 @@ async function semanticScholarFetch<T>(
 ): Promise<T> {
   const response = await fetch(url, {
     ...init,
-    headers: applyApiKeyHeaders(
-      url,
-      {
-        Accept: "application/json",
-        ...(init?.body ? { "Content-Type": "application/json" } : {}),
-        ...(init?.headers || {}),
-      } as Record<string, string>,
-    ) as HeadersInit,
+    headers: applyApiKeyHeaders(url, {
+      Accept: "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...(init?.headers || {}),
+    } as Record<string, string>) as HeadersInit,
   });
 
   const text = await response.text();
@@ -652,7 +661,9 @@ async function enrichAuthors(
     return mergeAuthorDetails(authors, details);
   } catch (error) {
     if (!isUnsupportedFieldsError(error)) {
-      Zotero.logError(error instanceof Error ? error : new Error(String(error)));
+      Zotero.logError(
+        error instanceof Error ? error : new Error(String(error)),
+      );
       return authors;
     }
   }
@@ -761,7 +772,9 @@ function renderAuthorResults(
     card.style.border = "1px solid var(--fill-quinary, #d7d7db)";
     card.style.borderRadius = "6px";
     card.style.backgroundColor =
-      index === 0 ? "rgba(47, 125, 225, 0.08)" : "var(--fill-secondary, #f8f8f8)";
+      index === 0
+        ? "rgba(47, 125, 225, 0.08)"
+        : "var(--fill-secondary, #f8f8f8)";
     card.style.cursor = "pointer";
 
     const input = doc.createElement("input");
@@ -943,9 +956,7 @@ function appendAuthorLinkRow(
   container.appendChild(div);
 }
 
-function getSemanticScholarAuthorURL(
-  author: SemanticScholarAuthor,
-): string {
+function getSemanticScholarAuthorURL(author: SemanticScholarAuthor): string {
   return (
     normalizeWebURL(author.url || "") ||
     (author.authorId
@@ -1029,7 +1040,9 @@ function formatExternalIds(
   }
   return Object.entries(externalIds)
     .map(([key, value]) => {
-      const normalized = Array.isArray(value) ? value.join("; ") : String(value);
+      const normalized = Array.isArray(value)
+        ? value.join("; ")
+        : String(value);
       return normalized ? `${key}: ${normalized}` : "";
     })
     .filter(Boolean)

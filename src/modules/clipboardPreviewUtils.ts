@@ -140,7 +140,9 @@ export function getPreviewConfidence(
   if (hasQualityIssue(issues, "error")) {
     return "low";
   }
-  const warningCount = issues.filter((issue) => issue.level === "warning").length;
+  const warningCount = issues.filter(
+    (issue) => issue.level === "warning",
+  ).length;
   if (
     warningCount === 0 &&
     (source === "doi" ||
@@ -151,7 +153,12 @@ export function getPreviewConfidence(
   ) {
     return "high";
   }
-  if (parsed.title && parsed.authors.length > 0 && parsed.date && warningCount <= 1) {
+  if (
+    parsed.title &&
+    parsed.authors.length > 0 &&
+    parsed.date &&
+    warningCount <= 1
+  ) {
     return "medium";
   }
   return "low";
@@ -173,7 +180,9 @@ export function normalizePreviewQuality(state: BatchImportState): void {
     );
     if (preview.status !== "imported" && preview.status !== "skipped") {
       preview.status = hasBlockingIssue ? "failed" : "ready";
-      preview.error = hasBlockingIssue ? getBlockingIssueMessage(issues) : undefined;
+      preview.error = hasBlockingIssue
+        ? getBlockingIssueMessage(issues)
+        : undefined;
     }
   }
 }
@@ -194,7 +203,9 @@ export function getBlockingIssueMessage(issues: QualityIssue[]): string {
 
 export function formatQualityIssues(issues: QualityIssue[]): string {
   return issues
-    .map((issue) => `${getQualityIssueLevelLabel(issue.level)}: ${issue.message}`)
+    .map(
+      (issue) => `${getQualityIssueLevelLabel(issue.level)}: ${issue.message}`,
+    )
     .join("; ");
 }
 
@@ -306,7 +317,9 @@ export function getRepairMethodLabel(method: ParseRetryMethod): string {
   }
 }
 
-export function getParseRetryMethodOptions(): Array<[ParseRetryMethod, string]> {
+export function getParseRetryMethodOptions(): Array<
+  [ParseRetryMethod, string]
+> {
   return [
     ["auto", getString("import-dialog-repair-method-auto")],
     ["doi", getString("import-dialog-repair-method-doi")],

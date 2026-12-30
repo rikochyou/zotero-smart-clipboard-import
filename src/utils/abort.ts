@@ -140,9 +140,7 @@ function isFallbackAbortSignal(signal: AbortSignal): boolean {
   );
 }
 
-function getAbortControllerConstructor():
-  | (new () => AbortController)
-  | null {
+function getAbortControllerConstructor(): (new () => AbortController) | null {
   const globalCtor = (globalThis as unknown as Record<string, unknown>)
     .AbortController;
   if (typeof globalCtor === "function") {
@@ -207,8 +205,10 @@ function getHiddenDOMWindowGlobal(name: string): unknown {
       ] as {
         getService(service: unknown): { hiddenDOMWindow?: Window };
       }
-    ).getService((Components.interfaces as unknown as Record<string, unknown>)
-      .nsIAppShellService);
+    ).getService(
+      (Components.interfaces as unknown as Record<string, unknown>)
+        .nsIAppShellService,
+    );
     const win = appShellService.hiddenDOMWindow;
     return win ? (win as unknown as Record<string, unknown>)[name] : undefined;
   } catch {

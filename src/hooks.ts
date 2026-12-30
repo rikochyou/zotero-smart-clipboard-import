@@ -14,8 +14,7 @@ const TOOLBAR_BUTTON_ID = "zotero-tb-smart-import-open";
 const TOOLBAR_MENU_ID = "zotero-tb-smart-import-menu";
 const TOOLBAR_MENU_IMPORT_ID = "zotero-tb-smart-import-menu-import";
 const TOOLBAR_MENU_AUTHOR_ID = "zotero-tb-smart-import-menu-author";
-const TOOLBAR_MENU_TASK_CENTER_ID =
-  "zotero-tb-smart-import-menu-task-center";
+const TOOLBAR_MENU_TASK_CENTER_ID = "zotero-tb-smart-import-menu-task-center";
 const TOOLBAR_MENU_SETTINGS_ID = "zotero-tb-smart-import-menu-settings";
 const ADD_BY_IDENTIFIER_BUTTON_IDS = [
   "zotero-tb-add-by-identifier",
@@ -114,7 +113,9 @@ function openPreferencePane() {
     Zotero.PreferencePanes._refreshPreferences();
     const win = Zotero.Utilities.Internal.openPreferences(registeredPrefPaneID);
     if (!win) {
-      throw new Error(`Failed to open preference pane: ${registeredPrefPaneID}`);
+      throw new Error(
+        `Failed to open preference pane: ${registeredPrefPaneID}`,
+      );
     }
   } catch (error) {
     Zotero.logError(error instanceof Error ? error : new Error(String(error)));
@@ -416,11 +417,7 @@ function refreshToolbarTaskStatus(button: Element) {
   element.style.backgroundImage = `linear-gradient(to right, ${color} ${summary.progress}%, transparent ${summary.progress}%)`;
 }
 
-function placeToolbarButton(
-  doc: Document,
-  toolbar: Element,
-  button: Element,
-) {
+function placeToolbarButton(doc: Document, toolbar: Element, button: Element) {
   const addByIdentifierButton = findToolbarButton(
     doc,
     toolbar,
@@ -442,7 +439,10 @@ function placeToolbarButton(
     fallbackBeforeButton !== button &&
     fallbackBeforeButton.parentElement
   ) {
-    fallbackBeforeButton.parentElement.insertBefore(button, fallbackBeforeButton);
+    fallbackBeforeButton.parentElement.insertBefore(
+      button,
+      fallbackBeforeButton,
+    );
     return;
   }
 
@@ -453,9 +453,9 @@ function placeToolbarButton(
 
 function insertButtonAfter(target: Element, button: Element) {
   const placementTarget =
-    (target.closest?.("toolbarbutton, button, [role='button']") as
-      | Element
-      | null) || target;
+    (target.closest?.(
+      "toolbarbutton, button, [role='button']",
+    ) as Element | null) || target;
   const parent = placementTarget.parentElement;
   if (!parent) {
     return;

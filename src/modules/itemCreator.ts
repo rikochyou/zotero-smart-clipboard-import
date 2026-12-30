@@ -292,9 +292,7 @@ export async function importFromURL(
   onProgress?: ImportProgressHandler,
   signal?: AbortSignal,
 ): Promise<number> {
-  const doiMatch = url.match(
-    /doi\.org\/(10\.\d{4,}\/[-._;()/:A-Za-z0-9]+)/i,
-  );
+  const doiMatch = url.match(/doi\.org\/(10\.\d{4,}\/[-._;()/:A-Za-z0-9]+)/i);
   if (doiMatch) {
     onProgress?.("url-doi-detected", { doi: doiMatch[1] });
     return importFromDOI(doiMatch[1], onProgress, signal);

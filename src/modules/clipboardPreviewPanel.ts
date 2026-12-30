@@ -30,7 +30,8 @@ import { isWindowAlive } from "../utils/window";
 export const PREVIEW_SUMMARY_ID = "smartclipboardimport-preview";
 const PREVIEW_DIALOG_PANEL_ID = "smartclipboardimport-preview-panel-table";
 const PREVIEW_DIALOG_STATUS_ID = "smartclipboardimport-preview-panel-status";
-const PREVIEW_DIALOG_PROGRESS_ID = "smartclipboardimport-preview-panel-progress";
+const PREVIEW_DIALOG_PROGRESS_ID =
+  "smartclipboardimport-preview-panel-progress";
 const PREVIEW_DIALOG_CONFIRM_BUTTON_ID =
   "smartclipboardimport-preview-panel-confirm";
 const PREVIEW_DIALOG_APPLY_BUTTON_ID =
@@ -80,19 +81,22 @@ function getPreviewEditorPanel(dialog: DialogHelper): HTMLDivElement | null {
   ) as HTMLDivElement | null;
 }
 
-function getMainButton(dialog: DialogHelper, id: string): HTMLButtonElement | null {
+function getMainButton(
+  dialog: DialogHelper,
+  id: string,
+): HTMLButtonElement | null {
   return dialog.window?.document.getElementById(id) as HTMLButtonElement | null;
 }
 
 export function setPreviewPanelBusy(dialog: DialogHelper, busy: boolean): void {
-  getPreviewPanelButton(dialog, PREVIEW_DIALOG_CONFIRM_BUTTON_ID)?.toggleAttribute(
-    "disabled",
-    busy,
-  );
-  getPreviewPanelButton(dialog, PREVIEW_DIALOG_APPLY_BUTTON_ID)?.toggleAttribute(
-    "disabled",
-    busy,
-  );
+  getPreviewPanelButton(
+    dialog,
+    PREVIEW_DIALOG_CONFIRM_BUTTON_ID,
+  )?.toggleAttribute("disabled", busy);
+  getPreviewPanelButton(
+    dialog,
+    PREVIEW_DIALOG_APPLY_BUTTON_ID,
+  )?.toggleAttribute("disabled", busy);
 }
 
 export function clearPreviewPanel(
@@ -106,7 +110,10 @@ export function clearPreviewPanel(
     panel.textContent = "";
     panel.style.display = "none";
   }
-  getMainButton(dialog, callbacks.mainConfirmButtonId)?.setAttribute("disabled", "true");
+  getMainButton(dialog, callbacks.mainConfirmButtonId)?.setAttribute(
+    "disabled",
+    "true",
+  );
 }
 
 function getActivePreviewDialog(dialog: DialogHelper): DialogHelper | null {
@@ -142,9 +149,9 @@ export function updatePreviewPanelStatus(
     return;
   }
 
-  const status = doc.getElementById(PREVIEW_DIALOG_STATUS_ID) as
-    | HTMLDivElement
-    | null;
+  const status = doc.getElementById(
+    PREVIEW_DIALOG_STATUS_ID,
+  ) as HTMLDivElement | null;
   if (status) {
     status.textContent = message;
     status.style.color =
@@ -155,16 +162,19 @@ export function updatePreviewPanelStatus(
           : "";
   }
 
-  const progressElement = doc.getElementById(PREVIEW_DIALOG_PROGRESS_ID) as
-    | HTMLProgressElement
-    | null;
+  const progressElement = doc.getElementById(
+    PREVIEW_DIALOG_PROGRESS_ID,
+  ) as HTMLProgressElement | null;
   if (progressElement && typeof progress === "number") {
     progressElement.style.display = "block";
     progressElement.value = Math.max(0, Math.min(100, progress));
   }
 }
 
-export function closePreviewDialog(dialog: DialogHelper, dismissed: boolean): void {
+export function closePreviewDialog(
+  dialog: DialogHelper,
+  dismissed: boolean,
+): void {
   const previewDialog = previewDialogs.get(dialog);
   if (dismissed) {
     previewPanelDismissed.set(dialog, true);
@@ -340,7 +350,8 @@ function openPreviewDialog(
     unloadCallback: () => {
       const owner = previewDialogOwners.get(previewDialog);
       const currentState = previewDialogStates.get(previewDialog);
-      const isInternalClose = previewDialogsClosingInternally.has(previewDialog);
+      const isInternalClose =
+        previewDialogsClosingInternally.has(previewDialog);
       previewDialogsClosingInternally.delete(previewDialog);
       if (owner && currentState && !isInternalClose) {
         readPreviewTable(owner, currentState);
@@ -500,18 +511,25 @@ function renderPreviewTableInDialog(
   summary.style.marginBottom = "8px";
   summary.style.fontWeight = "600";
   panel.appendChild(summary);
-  panel.appendChild(createPreviewBatchActions(doc, ownerDialog, state, callbacks));
-  panel.appendChild(createPreviewViewControls(doc, ownerDialog, state, callbacks));
+  panel.appendChild(
+    createPreviewBatchActions(doc, ownerDialog, state, callbacks),
+  );
+  panel.appendChild(
+    createPreviewViewControls(doc, ownerDialog, state, callbacks),
+  );
 
   const view = getPreviewTableView(ownerDialog);
   const visiblePreviews = getVisiblePreviewEntries(state, view);
   const visibleSummary = doc.createElement("div");
-  visibleSummary.textContent = getString("import-dialog-preview-visible-summary", {
-    args: {
-      visible: visiblePreviews.length,
-      total: state.previews.length,
+  visibleSummary.textContent = getString(
+    "import-dialog-preview-visible-summary",
+    {
+      args: {
+        visible: visiblePreviews.length,
+        total: state.previews.length,
+      },
     },
-  });
+  );
   visibleSummary.style.marginBottom = "6px";
   visibleSummary.style.opacity = "0.75";
   visibleSummary.style.fontSize = "12px";
@@ -525,7 +543,16 @@ function renderPreviewTableInDialog(
   table.appendChild(createPreviewHeaderRow(doc));
 
   for (const preview of visiblePreviews) {
-    table.appendChild(createPreviewRow(doc, ownerDialog, state, preview, state.phase, callbacks));
+    table.appendChild(
+      createPreviewRow(
+        doc,
+        ownerDialog,
+        state,
+        preview,
+        state.phase,
+        callbacks,
+      ),
+    );
   }
 
   panel.appendChild(table);
@@ -544,10 +571,10 @@ function syncPreviewConfirmButtons(
     "disabled",
     !canConfirm,
   );
-  getPreviewPanelButton(dialog, PREVIEW_DIALOG_CONFIRM_BUTTON_ID)?.toggleAttribute(
-    "disabled",
-    !canConfirm || callbacks.isBatchRunning(),
-  );
+  getPreviewPanelButton(
+    dialog,
+    PREVIEW_DIALOG_CONFIRM_BUTTON_ID,
+  )?.toggleAttribute("disabled", !canConfirm || callbacks.isBatchRunning());
 }
 
 function createPreviewBatchActions(
@@ -931,7 +958,13 @@ function createPreviewRow(
   );
   appendInputCell(doc, row, "pages", preview.parsed?.pages || "", "100px");
   appendInputCell(doc, row, "doi", preview.parsed?.doi || "");
-  appendInputCell(doc, row, "itemType", preview.parsed?.itemType || "journalArticle", "120px");
+  appendInputCell(
+    doc,
+    row,
+    "itemType",
+    preview.parsed?.itemType || "journalArticle",
+    "120px",
+  );
   appendTextCell(
     doc,
     row,
@@ -939,7 +972,11 @@ function createPreviewRow(
       preview.error ||
       getString("import-dialog-preview-ok"),
   );
-  appendCell(doc, row, createRepairControls(doc, dialog, state, preview, phase, callbacks));
+  appendCell(
+    doc,
+    row,
+    createRepairControls(doc, dialog, state, preview, phase, callbacks),
+  );
 
   return row;
 }
@@ -1006,7 +1043,12 @@ function createRepairControls(
   button.disabled = callbacks.isBatchRunning();
   button.addEventListener("click", () => {
     const method = (select.value || "auto") as ParseRetryMethod;
-    void callbacks.retrySinglePreviewEntry(dialog, state, preview.index, method);
+    void callbacks.retrySinglePreviewEntry(
+      dialog,
+      state,
+      preview.index,
+      method,
+    );
   });
   controls.appendChild(button);
   wrapper.appendChild(controls);
@@ -1066,7 +1108,10 @@ function getPreviewStatusLabel(preview: PreviewEntry): string {
   }
 }
 
-export function readPreviewTable(dialog: DialogHelper, state: BatchImportState): void {
+export function readPreviewTable(
+  dialog: DialogHelper,
+  state: BatchImportState,
+): void {
   const panel = getPreviewEditorPanel(dialog);
   if (!panel) {
     return;
@@ -1089,8 +1134,9 @@ export function readPreviewTable(dialog: DialogHelper, state: BatchImportState):
       ).trim();
     const getTextField = (field: string) =>
       (
-        row.querySelector<HTMLTextAreaElement>(`textarea[data-field="${field}"]`)
-          ?.value || ""
+        row.querySelector<HTMLTextAreaElement>(
+          `textarea[data-field="${field}"]`,
+        )?.value || ""
       ).trim();
     const selected = Boolean(
       row.querySelector<HTMLInputElement>('input[data-field="selected"]')
@@ -1122,7 +1168,9 @@ export function readPreviewTable(dialog: DialogHelper, state: BatchImportState):
       preview.error = undefined;
     } else if (preview.status !== "imported") {
       preview.status = hasBlockingIssue ? "failed" : "ready";
-      preview.error = hasBlockingIssue ? getBlockingIssueMessage(issues) : undefined;
+      preview.error = hasBlockingIssue
+        ? getBlockingIssueMessage(issues)
+        : undefined;
     }
   }
 }

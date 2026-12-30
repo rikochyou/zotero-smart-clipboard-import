@@ -26,7 +26,9 @@ function prefElementID(key: string): string {
 }
 
 function getInput(window: Window, key: string): HTMLInputElement | null {
-  return window.document.getElementById(prefElementID(key)) as HTMLInputElement | null;
+  return window.document.getElementById(
+    prefElementID(key),
+  ) as HTMLInputElement | null;
 }
 
 function getStatus(window: Window): HTMLTextAreaElement | null {
@@ -46,7 +48,8 @@ function appendStatus(
   }
 
   const now = new Date().toLocaleTimeString();
-  const prefix = type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
+  const prefix =
+    type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
   status.value += `${status.value ? "\n" : ""}${now} ${prefix} ${message}`;
   status.scrollTop = status.scrollHeight;
   status.style.color =
@@ -74,7 +77,10 @@ function bindConnectionTest(window: Window) {
   }
 
   button.dataset.smartClipboardImportBound = "true";
-  button.addEventListener("click", () => void runConnectionTest(window, button));
+  button.addEventListener(
+    "click",
+    () => void runConnectionTest(window, button),
+  );
 }
 
 function bindCopyLog(window: Window) {

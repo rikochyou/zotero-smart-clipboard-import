@@ -75,7 +75,9 @@ Return only the final JSON object in message.content. Do not put the answer in r
 const LLM_CONNECTION_TIMEOUT_MS = 45000;
 const LLM_PARSE_TIMEOUT_MS = 90000;
 
-function getLLMConfig(config?: Partial<LLMConnectionConfig>): LLMConnectionConfig {
+function getLLMConfig(
+  config?: Partial<LLMConnectionConfig>,
+): LLMConnectionConfig {
   return {
     endpoint: (config?.endpoint ?? getPref("llmEndpoint") ?? "").trim(),
     apiKey: (config?.apiKey ?? getPref("llmApiKey") ?? "").trim(),
@@ -161,7 +163,6 @@ export async function testLLMConnection(
 
   const { endpoint, apiKey, model } = llmConfig;
 
-
   onProgress?.("connection-request", { endpoint, model });
   const response = await fetchWithTimeout(
     (signal) =>
@@ -177,8 +178,7 @@ export async function testLLMConnection(
           messages: [
             {
               role: "user",
-              content:
-                'Connectivity test. Reply with exactly: {"ok":true}',
+              content: 'Connectivity test. Reply with exactly: {"ok":true}',
             },
           ],
           max_tokens: 256,
@@ -257,7 +257,6 @@ export async function parseCitation(
       "LLM API not configured. Please set endpoint and API key in preferences.",
     );
   }
-
 
   onProgress?.("llm-request", { endpoint, model });
   const response = await fetchWithTimeout(

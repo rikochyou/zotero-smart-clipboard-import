@@ -1,7 +1,4 @@
-import {
-  fetchParsedCitationFromDOI,
-  ParsedCitation,
-} from "./itemCreator";
+import { fetchParsedCitationFromDOI, ParsedCitation } from "./itemCreator";
 import { ImportProgressHandler, parseCitation } from "./llmClient";
 import {
   addAbortListener,
@@ -77,7 +74,8 @@ export async function resolveMetadataFromText(
 ): Promise<MetadataResolutionResult | null> {
   const identifiers = {
     ...extractMetadataIdentifiers(text),
-    doi: normalizeDOI(initialParsed?.doi || "") || extractDOI(text) || undefined,
+    doi:
+      normalizeDOI(initialParsed?.doi || "") || extractDOI(text) || undefined,
   };
 
   if (identifiers.doi) {
@@ -213,7 +211,9 @@ export async function resolveMetadataFromText(
 
   const sources = unique(candidates.map((candidate) => candidate.source));
   return {
-    parsed: mergeParsedCitations(candidates.map((candidate) => candidate.parsed)),
+    parsed: mergeParsedCitations(
+      candidates.map((candidate) => candidate.parsed),
+    ),
     source: sources.length > 1 ? "multi-source" : sources[0],
     sources,
     identifiers,
@@ -412,7 +412,9 @@ async function fetchSemanticScholarById(
     )}`,
     signal,
   );
-  return data?.paperId || data?.title ? semanticScholarPaperToParsed(data) : null;
+  return data?.paperId || data?.title
+    ? semanticScholarPaperToParsed(data)
+    : null;
 }
 
 async function searchSemanticScholar(
@@ -471,7 +473,10 @@ async function fetchOpenAlexByDOI(
   signal?: AbortSignal,
 ): Promise<ParsedCitation | null> {
   const openAlexId = encodeURIComponent(`https://doi.org/${doi}`);
-  const data = await fetchJSON<any>(`${OPENALEX_BASE_URL}/${openAlexId}`, signal);
+  const data = await fetchJSON<any>(
+    `${OPENALEX_BASE_URL}/${openAlexId}`,
+    signal,
+  );
   return data?.id || data?.title ? openAlexWorkToParsed(data) : null;
 }
 
