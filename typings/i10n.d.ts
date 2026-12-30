@@ -3,6 +3,18 @@
 /* eslint-disable */
 // @ts-nocheck
 export type FluentMessageId =
+  | 'api-key-test-no-keys'
+  | 'api-key-test-openalex-http'
+  | 'api-key-test-openalex-invalid'
+  | 'api-key-test-openalex-network'
+  | 'api-key-test-openalex-ok'
+  | 'api-key-test-openalex-ratelimited'
+  | 'api-key-test-running'
+  | 'api-key-test-s2-http'
+  | 'api-key-test-s2-invalid'
+  | 'api-key-test-s2-network'
+  | 'api-key-test-s2-ok'
+  | 'api-key-test-s2-ratelimited'
   | 'clipboard-empty'
   | 'clipboard-paste-prompt'
   | 'clipboard-read-error'
@@ -205,6 +217,7 @@ export type FluentMessageId =
   | 'pref-openalex-apikey-help'
   | 'pref-s2-apikey'
   | 'pref-s2-apikey-help'
+  | 'pref-test-api-keys'
   | 'pref-test-connection'
   | 'pref-test-status-idle'
   | 'pref-title'

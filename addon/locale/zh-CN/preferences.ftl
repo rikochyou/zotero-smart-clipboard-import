@@ -10,4 +10,5 @@ pref-s2-apikey = Semantic Scholar 密钥
 pref-s2-apikey-help = 可选。在 https://www.semanticscholar.org/product/api 免费申请，可获得独立速率配额（解决 HTTP 429 限流）。
 pref-openalex-apikey = OpenAlex 密钥
 pref-openalex-apikey-help = 可选。仅 OpenAlex 高级账户（https://openalex.org/premium）需要；日常使用留空即可。
+pref-test-api-keys = 测试 API 密钥
 pref-help = { $name } Build { $version } { $time }

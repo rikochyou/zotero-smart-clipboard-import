@@ -305,3 +305,15 @@ import-dialog-step-doi-timeout = doi.org timed out: { $message }. Continuing wit
 
 import-dialog-parse-scheduled = Parse task started. Preparing item 1. The log will show which database is being queried and any timeout reason.
 import-dialog-parse-start-failed = Failed to start parsing task: { $message }
+api-key-test-running = Verifying API keys…
+api-key-test-no-keys = No API key to verify. Enter at least one key above.
+api-key-test-s2-ok = Semantic Scholar: key OK.
+api-key-test-s2-invalid = Semantic Scholar: invalid key (HTTP { $status }).
+api-key-test-s2-ratelimited = Semantic Scholar: rate limited (HTTP 429), could not verify right now.
+api-key-test-s2-http = Semantic Scholar: unexpected HTTP { $status }.
+api-key-test-s2-network = Semantic Scholar: network error ({ $message }).
+api-key-test-openalex-ok = OpenAlex: key OK.
+api-key-test-openalex-invalid = OpenAlex: invalid key (HTTP { $status }).
+api-key-test-openalex-ratelimited = OpenAlex: rate limited (HTTP 429), could not verify right now.
+api-key-test-openalex-http = OpenAlex: unexpected HTTP { $status }.
+api-key-test-openalex-network = OpenAlex: network error ({ $message }).

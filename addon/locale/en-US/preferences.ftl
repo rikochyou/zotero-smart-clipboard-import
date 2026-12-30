@@ -10,4 +10,5 @@ pref-s2-apikey = Semantic Scholar Key
 pref-s2-apikey-help = Optional. A free key from https://www.semanticscholar.org/product/api gives dedicated rate limits (fixes HTTP 429).
 pref-openalex-apikey = OpenAlex Key
 pref-openalex-apikey-help = Optional. Only needed for OpenAlex premium (https://openalex.org/premium); leave empty for normal use.
+pref-test-api-keys = Test API Keys
 pref-help = { $name } Build { $version } { $time }
