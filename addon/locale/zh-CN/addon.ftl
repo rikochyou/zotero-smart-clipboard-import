@@ -301,7 +301,20 @@ s2-author-paper-year-unknown = 年份未知
 
 import-dialog-step-metadata-source-timeout = 查询元数据源超时：{ $source }。{ $message }。将继续尝试下一个来源。
 import-dialog-step-metadata-source-error = 查询元数据源失败：{ $source }。{ $message }。将继续尝试下一个来源。
+import-dialog-step-metadata-source-rate-limited = 元数据源被限流：{ $source }。{ $message } 改用其他来源。
 import-dialog-step-doi-timeout = doi.org 查询超时：{ $message }。将继续尝试 Crossref / Semantic Scholar / OpenAlex。
 
 import-dialog-parse-scheduled = 解析任务已启动，正在准备第 1 条。日志会显示正在查询的数据库和超时原因。
 import-dialog-parse-start-failed = 解析任务启动失败：{ $message }
+api-key-test-running = 正在验证 API 密钥…
+api-key-test-no-keys = 没有可验证的密钥，请先在上方至少填写一个。
+api-key-test-s2-ok = Semantic Scholar：密钥有效。
+api-key-test-s2-invalid = Semantic Scholar：密钥无效（HTTP { $status }）。
+api-key-test-s2-ratelimited = Semantic Scholar：触发限流（HTTP 429），暂时无法验证。
+api-key-test-s2-http = Semantic Scholar：异常响应（HTTP { $status }）。
+api-key-test-s2-network = Semantic Scholar：网络错误（{ $message }）。
+api-key-test-openalex-ok = OpenAlex：密钥有效。
+api-key-test-openalex-invalid = OpenAlex：密钥无效（HTTP { $status }）。
+api-key-test-openalex-ratelimited = OpenAlex：触发限流（HTTP 429），暂时无法验证。
+api-key-test-openalex-http = OpenAlex：异常响应（HTTP { $status }）。
+api-key-test-openalex-network = OpenAlex：网络错误（{ $message }）。

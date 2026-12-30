@@ -67,7 +67,8 @@ const TASK_CENTER_DETAILS_ID = "smartclipboardimport-task-center-details";
 const TASK_CENTER_REPORT_ACTIONS_ID =
   "smartclipboardimport-task-center-report-actions";
 const TASK_CENTER_RESUME_BUTTON_ID = "smartclipboardimport-task-center-resume";
-const TASK_CENTER_TERMINATE_BUTTON_ID = "smartclipboardimport-task-center-terminate";
+const TASK_CENTER_TERMINATE_BUTTON_ID =
+  "smartclipboardimport-task-center-terminate";
 const TASK_CENTER_CLEAR_BUTTON_ID = "smartclipboardimport-task-center-clear";
 const TASK_CENTER_COPY_LOG_BUTTON_ID =
   "smartclipboardimport-task-center-copy-log";
@@ -113,7 +114,9 @@ let lastToolbarSnapshot:
   | null = null;
 
 function isBatchRunning(): boolean {
-  return Boolean(activeBatchController && !activeBatchController.signal.aborted);
+  return Boolean(
+    activeBatchController && !activeBatchController.signal.aborted,
+  );
 }
 
 function canRestoreBatchState(
@@ -121,9 +124,9 @@ function canRestoreBatchState(
 ): state is BatchImportState {
   return Boolean(
     state &&
-      !state.cancelled &&
-      state.entries.length > 0 &&
-      (!state.completed || state.failed.length > 0),
+    !state.cancelled &&
+    state.entries.length > 0 &&
+    (!state.completed || state.failed.length > 0),
   );
 }
 
@@ -141,17 +144,17 @@ function createBatchState(entries: string[]): BatchImportState {
   const now = new Date().toISOString();
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      entries,
-      nextIndex: 0,
-      importIndex: 0,
-      success: 0,
-      skipped: 0,
-      failed: [],
-      previews: [],
-      phase: "parsing",
-      cancelled: false,
-      completed: false,
-      createdAt: now,
+    entries,
+    nextIndex: 0,
+    importIndex: 0,
+    success: 0,
+    skipped: 0,
+    failed: [],
+    previews: [],
+    phase: "parsing",
+    cancelled: false,
+    completed: false,
+    createdAt: now,
     updatedAt: now,
     logs: [],
   };
@@ -271,8 +274,9 @@ function loadLatestTaskReport(): TaskReport | null {
         .getKeys()
         .map((key) => taskReports.getValue(key) as TaskReport)
         .filter((report) => report && typeof report.id === "string")
-        .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0] ||
-      null
+        .sort((a, b) =>
+          String(b.updatedAt).localeCompare(String(a.updatedAt)),
+        )[0] || null
     );
   } catch (error) {
     Zotero.logError(error instanceof Error ? error : new Error(String(error)));
@@ -295,7 +299,8 @@ function buildTaskReport(state: BatchImportState): TaskReport {
       index: itemIndex + 1,
       status,
       selected: Boolean(preview?.selected),
-      retryable: status === "failed" && Boolean((preview?.entry || entry).trim()),
+      retryable:
+        status === "failed" && Boolean((preview?.entry || entry).trim()),
       source: preview?.source || "unknown",
       confidence: preview?.confidence || "low",
       title: parsed?.title || "",
@@ -307,12 +312,15 @@ function buildTaskReport(state: BatchImportState): TaskReport {
       itemType: parsed?.itemType || "",
       itemId: preview?.itemId,
       error,
-      warnings: preview?.warnings || (failure?.message ? [failure.message] : []),
+      warnings:
+        preview?.warnings || (failure?.message ? [failure.message] : []),
       issues,
       originalEntry: preview?.entry || entry,
     };
   });
-  const failedItemCount = items.filter((item) => item.status === "failed").length;
+  const failedItemCount = items.filter(
+    (item) => item.status === "failed",
+  ).length;
   return {
     id: state.id,
     phase: state.phase,
@@ -348,7 +356,10 @@ function getTaskProgress(state: BatchImportState): number {
     return 100;
   }
   if (state.phase === "importing") {
-    const importTotal = Math.max(1, state.previews.length || state.entries.length);
+    const importTotal = Math.max(
+      1,
+      state.previews.length || state.entries.length,
+    );
     return Math.max(0, Math.min(100, (state.importIndex / importTotal) * 100));
   }
   return Math.max(0, Math.min(100, (state.nextIndex / total) * 100));
@@ -491,9 +502,9 @@ function readClipboardText(): string {
     const Ci = Components.interfaces;
     const flavors = ["text/plain", "text/unicode"];
 
-    const transferable = Cc["@mozilla.org/widget/transferable;1"].createInstance(
-      Ci.nsITransferable,
-    );
+    const transferable = Cc[
+      "@mozilla.org/widget/transferable;1"
+    ].createInstance(Ci.nsITransferable);
 
     for (const flavor of flavors) {
       transferable.addDataFlavor(flavor);
@@ -716,8 +727,7 @@ export function openClipboardTaskCenter(): void {
                 listeners: [
                   {
                     type: "click",
-                    listener: () =>
-                      copyTaskReportSection(dialog, "retryable"),
+                    listener: () => copyTaskReportSection(dialog, "retryable"),
                   },
                 ],
               },
@@ -778,13 +788,17 @@ export function openClipboardTaskCenter(): void {
       },
       true,
     )
-    .addButton(getString("task-center-button-open"), TASK_CENTER_RESUME_BUTTON_ID, {
-      noClose: true,
-      callback: () => {
-        dialog.window?.close();
-        openImportDialog();
+    .addButton(
+      getString("task-center-button-open"),
+      TASK_CENTER_RESUME_BUTTON_ID,
+      {
+        noClose: true,
+        callback: () => {
+          dialog.window?.close();
+          openImportDialog();
+        },
       },
-    })
+    )
     .addButton(
       getString("task-center-button-terminate"),
       TASK_CENTER_TERMINATE_BUTTON_ID,
@@ -793,10 +807,14 @@ export function openClipboardTaskCenter(): void {
         callback: () => terminateTaskFromCenter(dialog),
       },
     )
-    .addButton(getString("task-center-button-clear"), TASK_CENTER_CLEAR_BUTTON_ID, {
-      noClose: true,
-      callback: () => clearTaskCenterQueue(dialog),
-    })
+    .addButton(
+      getString("task-center-button-clear"),
+      TASK_CENTER_CLEAR_BUTTON_ID,
+      {
+        noClose: true,
+        callback: () => clearTaskCenterQueue(dialog),
+      },
+    )
     .addButton(getString("import-dialog-button-close"), undefined);
 
   dialog.setDialogData({
@@ -1014,10 +1032,14 @@ function openImportDialog(): void {
         callback: () => void retryFailedEntries(dialog),
       },
     )
-    .addButton(getString("import-dialog-button-terminate"), TERMINATE_BUTTON_ID, {
-      noClose: true,
-      callback: () => terminateBatchImport(dialog),
-    })
+    .addButton(
+      getString("import-dialog-button-terminate"),
+      TERMINATE_BUTTON_ID,
+      {
+        noClose: true,
+        callback: () => terminateBatchImport(dialog),
+      },
+    )
     .addButton(getString("import-dialog-button-copy-log"), COPY_LOG_BUTTON_ID, {
       noClose: true,
       callback: () => copyDialogLog(dialog),
@@ -1061,10 +1083,7 @@ function openImportDialog(): void {
               }),
           "info",
         );
-        if (
-          isBatchRunning() &&
-          activeBatchState?.id === restorableState.id
-        ) {
+        if (isBatchRunning() && activeBatchState?.id === restorableState.id) {
           updateDialogStatus(
             dialog,
             getString("import-dialog-active-running", {
@@ -1133,14 +1152,20 @@ function getProgress(dialog: DialogHelper): HTMLProgressElement | null {
 }
 
 function getStatus(dialog: DialogHelper): HTMLDivElement | null {
-  return dialog.window?.document.getElementById(STATUS_ID) as HTMLDivElement | null;
+  return dialog.window?.document.getElementById(
+    STATUS_ID,
+  ) as HTMLDivElement | null;
 }
 
 function getLog(dialog: DialogHelper): HTMLTextAreaElement | null {
-  return dialog.window?.document.getElementById(LOG_ID) as HTMLTextAreaElement | null;
+  return dialog.window?.document.getElementById(
+    LOG_ID,
+  ) as HTMLTextAreaElement | null;
 }
 
-function getTaskCenterDetails(dialog: DialogHelper): HTMLTextAreaElement | null {
+function getTaskCenterDetails(
+  dialog: DialogHelper,
+): HTMLTextAreaElement | null {
   return dialog.window?.document.getElementById(
     TASK_CENTER_DETAILS_ID,
   ) as HTMLTextAreaElement | null;
@@ -1176,13 +1201,21 @@ function copyTaskReportSection(
   const report = getCurrentOrLatestTaskReport();
   const detailsText = getTaskCenterDetails(dialog)?.value || "";
   if (!report) {
-    updateTaskCenterStatus(dialog, getString("task-center-report-none"), "fail");
+    updateTaskCenterStatus(
+      dialog,
+      getString("task-center-report-none"),
+      "fail",
+    );
     return;
   }
 
   const text = formatTaskReportSection(report, section, detailsText);
   if (!text.trim()) {
-    updateTaskCenterStatus(dialog, getString("task-center-report-section-empty"), "fail");
+    updateTaskCenterStatus(
+      dialog,
+      getString("task-center-report-section-empty"),
+      "fail",
+    );
     return;
   }
   copyTextToClipboard(text);
@@ -1199,7 +1232,11 @@ async function exportTaskReport(
 ): Promise<void> {
   const report = getCurrentOrLatestTaskReport();
   if (!report) {
-    updateTaskCenterStatus(dialog, getString("task-center-report-none"), "fail");
+    updateTaskCenterStatus(
+      dialog,
+      getString("task-center-report-none"),
+      "fail",
+    );
     return;
   }
 
@@ -1284,9 +1321,8 @@ function formatTaskReportSection(
   const items = getTaskReportItemsBySection(report, section);
   if (section === "retryable") {
     return items
-      .map(
-        (item) =>
-          `#${item.index} ${item.error || ""}\n${item.originalEntry}`.trim(),
+      .map((item) =>
+        `#${item.index} ${item.error || ""}\n${item.originalEntry}`.trim(),
       )
       .join("\n\n");
   }
@@ -1333,11 +1369,15 @@ function formatTaskLogLine(log: TaskLogEntry): string {
 function formatTaskReportItemText(item: TaskReportItem): string {
   const fields = [
     `#${item.index} ${item.status}`,
-    item.title ? `${getString("import-dialog-preview-col-title")}: ${item.title}` : "",
+    item.title
+      ? `${getString("import-dialog-preview-col-title")}: ${item.title}`
+      : "",
     item.authors
       ? `${getString("import-dialog-preview-col-authors")}: ${item.authors}`
       : "",
-    item.year ? `${getString("import-dialog-preview-col-year")}: ${item.year}` : "",
+    item.year
+      ? `${getString("import-dialog-preview-col-year")}: ${item.year}`
+      : "",
     item.publication
       ? `${getString("import-dialog-preview-col-publication")}: ${item.publication}`
       : "",
@@ -1394,7 +1434,9 @@ function formatTaskReportCSV(report: TaskReport): string {
       item.originalEntry,
     ].map(csvEscape),
   );
-  return [header.map(csvEscape), ...rows].map((row) => row.join(",")).join("\n");
+  return [header.map(csvEscape), ...rows]
+    .map((row) => row.join(","))
+    .join("\n");
 }
 
 function csvEscape(value: unknown): string {
@@ -1569,7 +1611,8 @@ function formatRuntimeLogLine(
   type: DialogMessageType,
 ): string {
   const now = timestamp.toLocaleTimeString();
-  const prefix = type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
+  const prefix =
+    type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
   return `${now} ${prefix} ${message}`;
 }
 
@@ -1587,7 +1630,9 @@ function notifyTaskProgress(
 
   const now = Date.now();
   const effectiveProgress =
-    typeof progress === "number" ? Math.max(0, Math.min(100, progress)) : getTaskProgress(state);
+    typeof progress === "number"
+      ? Math.max(0, Math.min(100, progress))
+      : getTaskProgress(state);
   rememberToolbarSnapshotFromState(state, message, type, effectiveProgress);
   if (!force && type === "info" && now - lastBackgroundProgressAt < 1200) {
     return;
@@ -1595,7 +1640,8 @@ function notifyTaskProgress(
   lastBackgroundProgressAt = now;
 
   try {
-    const lineType = type === "success" ? "success" : type === "fail" ? "fail" : "default";
+    const lineType =
+      type === "success" ? "success" : type === "fail" ? "fail" : "default";
     const text = getString("task-notification-progress", {
       args: {
         phase: getPhaseLabel(state.phase),
@@ -1605,10 +1651,7 @@ function notifyTaskProgress(
         message,
       },
     });
-    if (
-      !backgroundProgressWindow ||
-      backgroundProgressStateId !== state.id
-    ) {
+    if (!backgroundProgressWindow || backgroundProgressStateId !== state.id) {
       backgroundProgressWindow = new ztoolkit.ProgressWindow(
         addon.data.config.addonName,
         {
@@ -1643,7 +1686,8 @@ function notifyTaskFinished(
 ): void {
   rememberToolbarSnapshotFromState(state, message, type, 100);
   try {
-    const lineType = type === "success" ? "success" : type === "fail" ? "fail" : "default";
+    const lineType =
+      type === "success" ? "success" : type === "fail" ? "fail" : "default";
     const text =
       state.phase === "completed" && state.failed.length > 0
         ? getString("task-notification-failure-summary", {
@@ -1678,11 +1722,20 @@ function notifyTaskFinished(
 
 function notifyTaskTerminated(state: BatchImportState): void {
   const message = getString("task-notification-terminated");
-  rememberToolbarSnapshotFromState(state, message, "fail", getTaskProgress(state));
+  rememberToolbarSnapshotFromState(
+    state,
+    message,
+    "fail",
+    getTaskProgress(state),
+  );
   try {
     if (backgroundProgressWindow && backgroundProgressStateId === state.id) {
       backgroundProgressWindow
-        .changeLine({ text: message, type: "fail", progress: getTaskProgress(state) })
+        .changeLine({
+          text: message,
+          type: "fail",
+          progress: getTaskProgress(state),
+        })
         .show(4000);
     } else {
       new ztoolkit.ProgressWindow(addon.data.config.addonName, {
@@ -1690,7 +1743,11 @@ function notifyTaskTerminated(state: BatchImportState): void {
         closeTime: 4000,
         closeOtherProgressWindows: false,
       })
-        .createLine({ text: message, type: "fail", progress: getTaskProgress(state) })
+        .createLine({
+          text: message,
+          type: "fail",
+          progress: getTaskProgress(state),
+        })
         .show();
     }
   } catch (error) {
@@ -1749,17 +1806,33 @@ function copyTextToClipboard(text: string): void {
 function copyDialogLog(dialog: DialogHelper): void {
   const logText = getLog(dialog)?.value || "";
   if (!logText.trim()) {
-    updateDialogStatus(dialog, getString("import-dialog-copy-log-empty"), undefined, "fail");
+    updateDialogStatus(
+      dialog,
+      getString("import-dialog-copy-log-empty"),
+      undefined,
+      "fail",
+    );
     return;
   }
   copyTextToClipboard(logText);
-  updateDialogStatus(dialog, getString("import-dialog-copy-log-success"), undefined, "success");
+  updateDialogStatus(
+    dialog,
+    getString("import-dialog-copy-log-success"),
+    undefined,
+    "success",
+  );
 }
 
 function setDialogBusy(dialog: DialogHelper, busy: boolean): void {
   getButton(dialog, IMPORT_BUTTON_ID)?.toggleAttribute("disabled", busy);
-  getButton(dialog, CONFIRM_IMPORT_BUTTON_ID)?.toggleAttribute("disabled", busy);
-  getButton(dialog, READ_CLIPBOARD_BUTTON_ID)?.toggleAttribute("disabled", busy);
+  getButton(dialog, CONFIRM_IMPORT_BUTTON_ID)?.toggleAttribute(
+    "disabled",
+    busy,
+  );
+  getButton(dialog, READ_CLIPBOARD_BUTTON_ID)?.toggleAttribute(
+    "disabled",
+    busy,
+  );
   getButton(dialog, CLEAR_BUTTON_ID)?.toggleAttribute("disabled", busy);
   getButton(dialog, RESUME_BUTTON_ID)?.toggleAttribute("disabled", busy);
   getButton(dialog, RETRY_FAILED_BUTTON_ID)?.toggleAttribute("disabled", busy);
@@ -1783,7 +1856,10 @@ function clearPreviewPanel(dialog: DialogHelper): void {
   clearPreviewPanelUI(dialog, getPreviewPanelCallbacks());
 }
 
-function renderPreviewTable(dialog: DialogHelper, state: BatchImportState): void {
+function renderPreviewTable(
+  dialog: DialogHelper,
+  state: BatchImportState,
+): void {
   renderPreviewTableUI(dialog, state, getPreviewPanelCallbacks());
 }
 
@@ -1924,12 +2000,7 @@ async function retrySinglePreviewEntry(
       args: { index, message: msg },
     });
     updatePreviewPanelStatus(dialog, failMessage, 100, "fail");
-    updateDialogStatus(
-      dialog,
-      failMessage,
-      undefined,
-      "fail",
-    );
+    updateDialogStatus(dialog, failMessage, undefined, "fail");
   }
 }
 
@@ -1994,12 +2065,7 @@ async function reparseSelectedPreviewEntries(
       },
     });
     updatePreviewPanelStatus(dialog, startMessage, 0, "info");
-    updateDialogStatus(
-      dialog,
-      startMessage,
-      0,
-      "info",
-    );
+    updateDialogStatus(dialog, startMessage, 0, "info");
     await yieldToUI();
 
     for (let targetIndex = 0; targetIndex < targets.length; targetIndex++) {
@@ -2110,7 +2176,11 @@ async function reparseSelectedPreviewEntries(
           );
         }
       } catch (error: any) {
-        if (state.cancelled || controller.signal.aborted || isAbortError(error)) {
+        if (
+          state.cancelled ||
+          controller.signal.aborted ||
+          isAbortError(error)
+        ) {
           finishTerminatedBatch(dialog, state);
           return;
         }
@@ -2148,9 +2218,12 @@ async function reparseSelectedPreviewEntries(
     refreshFailedEntriesFromPreviews(state);
     savePersistentBatchState(state);
     renderPreviewTable(dialog, state);
-    const finishedMessage = getString("import-dialog-preview-reparse-finished", {
-      args: { ready, failed },
-    });
+    const finishedMessage = getString(
+      "import-dialog-preview-reparse-finished",
+      {
+        args: { ready, failed },
+      },
+    );
     updatePreviewPanelStatus(
       dialog,
       finishedMessage,
@@ -2240,7 +2313,12 @@ function clearTextArea(dialog: DialogHelper): void {
   clearPersistentBatchState();
   clearPreviewPanel(dialog);
   resetDialogLog(dialog);
-  updateDialogStatus(dialog, getString("import-dialog-status-ready"), 0, "info");
+  updateDialogStatus(
+    dialog,
+    getString("import-dialog-status-ready"),
+    0,
+    "info",
+  );
 }
 
 async function startImport(dialog: DialogHelper): Promise<void> {
@@ -2313,19 +2391,21 @@ function scheduleParsePreview(
   isRetry: boolean,
 ): void {
   setTimeout(() => {
-    void runParsePreview(dialog, state, startIndex, isRetry).catch((error: any) => {
-      const message = error.message || String(error);
-      updateDialogStatus(
-        dialog,
-        getString("import-dialog-parse-start-failed", {
-          args: { message },
-        }),
-        100,
-        "fail",
-      );
-      setDialogBusy(dialog, false);
-      saveTaskReport(state);
-    });
+    void runParsePreview(dialog, state, startIndex, isRetry).catch(
+      (error: any) => {
+        const message = error.message || String(error);
+        updateDialogStatus(
+          dialog,
+          getString("import-dialog-parse-start-failed", {
+            args: { message },
+          }),
+          100,
+          "fail",
+        );
+        setDialogBusy(dialog, false);
+        saveTaskReport(state);
+      },
+    );
   }, 0);
 }
 
@@ -2471,8 +2551,12 @@ async function runParsePreview(
     state.completed = false;
     savePersistentBatchState(state);
     renderPreviewTable(dialog, state);
-    const ready = state.previews.filter((preview) => preview.status === "ready").length;
-    const failed = state.previews.filter((preview) => preview.status === "failed").length;
+    const ready = state.previews.filter(
+      (preview) => preview.status === "ready",
+    ).length;
+    const failed = state.previews.filter(
+      (preview) => preview.status === "failed",
+    ).length;
     updateDialogStatus(
       dialog,
       getString("import-dialog-preview-ready", {
@@ -2500,7 +2584,8 @@ async function runParsePreview(
 
     const msg = error.message || String(error);
     const isApiNotConfigured =
-      msg.includes("LLM API not configured") || msg.includes("API not configured");
+      msg.includes("LLM API not configured") ||
+      msg.includes("API not configured");
     updateDialogStatus(
       dialog,
       isApiNotConfigured
@@ -2545,7 +2630,8 @@ async function runPreviewImport(
   try {
     savePersistentBatchState(state);
     const importable = state.previews.filter(
-      (preview) => preview.selected && preview.status === "ready" && preview.parsed,
+      (preview) =>
+        preview.selected && preview.status === "ready" && preview.parsed,
     );
     if (importable.length === 0) {
       updateDialogStatus(
@@ -2597,9 +2683,12 @@ async function runPreviewImport(
       );
 
       try {
-        const itemId = await createItemFromParsedData(preview.parsed, (stage, data) => {
-          reportProgressStage(dialog, stage, { ...data, ...batchData });
-        });
+        const itemId = await createItemFromParsedData(
+          preview.parsed,
+          (stage, data) => {
+            reportProgressStage(dialog, stage, { ...data, ...batchData });
+          },
+        );
         const item = Zotero.Items.get(itemId);
         const title =
           (item.getField("title") as string) ||
@@ -2758,7 +2847,12 @@ async function resumeBatchImport(dialog: DialogHelper): Promise<void> {
 
   const state = batchImportStates.get(dialog) ?? loadPersistentBatchState();
   if (!state || state.cancelled || state.entries.length === 0) {
-    updateDialogStatus(dialog, getString("import-dialog-resume-none"), undefined, "fail");
+    updateDialogStatus(
+      dialog,
+      getString("import-dialog-resume-none"),
+      undefined,
+      "fail",
+    );
     return;
   }
   batchImportStates.set(dialog, state);
@@ -2843,7 +2937,12 @@ async function retryFailedEntries(dialog: DialogHelper): Promise<void> {
   }
   const failedEntries = state?.failed || [];
   if (failedEntries.length === 0) {
-    updateDialogStatus(dialog, getString("import-dialog-retry-none"), undefined, "fail");
+    updateDialogStatus(
+      dialog,
+      getString("import-dialog-retry-none"),
+      undefined,
+      "fail",
+    );
     return;
   }
 
@@ -2914,7 +3013,8 @@ async function confirmPreviewImport(dialog: DialogHelper): Promise<void> {
   }
   savePersistentBatchState(state);
   const selected = state.previews.filter(
-    (preview) => preview.selected && preview.status === "ready" && preview.parsed,
+    (preview) =>
+      preview.selected && preview.status === "ready" && preview.parsed,
   );
   if (selected.length === 0) {
     renderPreviewTable(dialog, state);
@@ -2933,8 +3033,11 @@ async function confirmPreviewImport(dialog: DialogHelper): Promise<void> {
 
 function terminateBatchImport(dialog: DialogHelper): void {
   const state =
-    batchImportStates.get(dialog) ?? activeBatchState ?? loadPersistentBatchState();
-  const controller = activeBatchControllers.get(dialog) ?? activeBatchController;
+    batchImportStates.get(dialog) ??
+    activeBatchState ??
+    loadPersistentBatchState();
+  const controller =
+    activeBatchControllers.get(dialog) ?? activeBatchController;
 
   if (!state && !controller) {
     updateDialogStatus(
@@ -3077,7 +3180,10 @@ function splitDOIList(text: string): string[] {
 }
 
 function isDOIOrURLLine(line: string): boolean {
-  return detectType(normalizeDOIOrURLLine(line)) === "doi" || detectType(line) === "url";
+  return (
+    detectType(normalizeDOIOrURLLine(line)) === "doi" ||
+    detectType(line) === "url"
+  );
 }
 
 function normalizeDOIOrURLLine(line: string): string {
@@ -3249,7 +3355,8 @@ async function parseTextToPreview(
       throw new Error("No DOI metadata found");
     }
     parsed = resolved.parsed;
-    source = type === "url" && resolved.source === "doi" ? "url-doi" : resolved.source;
+    source =
+      type === "url" && resolved.source === "doi" ? "url-doi" : resolved.source;
   } else if (type === "bibtex") {
     onProgress("bibtex-parse");
     parsed = parseBibTeXEntry(text);
@@ -3345,8 +3452,7 @@ function reportProgressStage(
   stage: string,
   data?: Record<string, unknown>,
 ): void {
-  const value = (key: string, fallback = "") =>
-    String(data?.[key] ?? fallback);
+  const value = (key: string, fallback = "") => String(data?.[key] ?? fallback);
   const formatMessage = (message: string) => formatBatchMessage(message, data);
   const progress = (value: number) => scaleBatchProgress(value, data);
 
@@ -3560,6 +3666,21 @@ function reportProgressStage(
         "fail",
       );
       break;
+    case "metadata-source-rate-limited":
+      updateDialogStatus(
+        dialog,
+        formatMessage(
+          getString("import-dialog-step-metadata-source-rate-limited", {
+            args: {
+              source: value("source"),
+              message: value("message"),
+            },
+          }),
+        ),
+        undefined,
+        "info",
+      );
+      break;
     case "metadata-llm-fallback":
       updateDialogStatus(
         dialog,
@@ -3632,10 +3753,7 @@ function scaleBatchProgress(
   if (!Number.isFinite(index) || !Number.isFinite(total) || total <= 1) {
     return progress;
   }
-  return Math.max(
-    0,
-    Math.min(100, ((index - 1) * 100 + progress) / total),
-  );
+  return Math.max(0, Math.min(100, ((index - 1) * 100 + progress) / total));
 }
 
 function formatBatchMessage(

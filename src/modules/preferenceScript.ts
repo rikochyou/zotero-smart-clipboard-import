@@ -1,10 +1,17 @@
 import { testLLMConnection } from "./llmClient";
 import { getString } from "../utils/locale";
 import { setPref } from "../utils/prefs";
+import {
+  verifyOpenAlexKey,
+  verifySemanticScholarKey,
+  type ApiKeyVerifyResult,
+} from "../utils/apiKeys";
 
 const TEST_BUTTON_SUFFIX = "testConnection";
 const COPY_LOG_BUTTON_SUFFIX = "copyConnectionLog";
 const TEST_STATUS_SUFFIX = "testConnectionStatus";
+const TEST_API_KEYS_BUTTON_SUFFIX = "testApiKeys";
+const TEST_API_KEYS_STATUS_SUFFIX = "testApiKeysStatus";
 
 export function registerPrefsScripts(_window: Window) {
   if (!addon.data.prefs) {
@@ -19,6 +26,7 @@ export function registerPrefsScripts(_window: Window) {
 
   bindConnectionTest(_window);
   bindCopyLog(_window);
+  bindApiKeysTest(_window);
 }
 
 function prefElementID(key: string): string {
@@ -26,7 +34,9 @@ function prefElementID(key: string): string {
 }
 
 function getInput(window: Window, key: string): HTMLInputElement | null {
-  return window.document.getElementById(prefElementID(key)) as HTMLInputElement | null;
+  return window.document.getElementById(
+    prefElementID(key),
+  ) as HTMLInputElement | null;
 }
 
 function getStatus(window: Window): HTMLTextAreaElement | null {
@@ -46,7 +56,8 @@ function appendStatus(
   }
 
   const now = new Date().toLocaleTimeString();
-  const prefix = type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
+  const prefix =
+    type === "success" ? "[OK]" : type === "fail" ? "[ERROR]" : "[INFO]";
   status.value += `${status.value ? "\n" : ""}${now} ${prefix} ${message}`;
   status.scrollTop = status.scrollHeight;
   status.style.color =
@@ -74,7 +85,10 @@ function bindConnectionTest(window: Window) {
   }
 
   button.dataset.smartClipboardImportBound = "true";
-  button.addEventListener("click", () => void runConnectionTest(window, button));
+  button.addEventListener(
+    "click",
+    () => void runConnectionTest(window, button),
+  );
 }
 
 function bindCopyLog(window: Window) {
@@ -194,5 +208,102 @@ async function runConnectionTest(window: Window, button: HTMLButtonElement) {
     );
   } finally {
     button.disabled = false;
+  }
+}
+
+function bindApiKeysTest(window: Window) {
+  const button = window.document.getElementById(
+    prefElementID(TEST_API_KEYS_BUTTON_SUFFIX),
+  ) as HTMLButtonElement | null;
+  if (!button || button.dataset.smartClipboardImportBound === "true") {
+    return;
+  }
+
+  button.dataset.smartClipboardImportBound = "true";
+  button.addEventListener("click", () => void runApiKeysTest(window, button));
+}
+
+function getApiKeysStatus(window: Window): HTMLInputElement | null {
+  return window.document.getElementById(
+    prefElementID(TEST_API_KEYS_STATUS_SUFFIX),
+  ) as HTMLInputElement | null;
+}
+
+function setApiKeysStatus(
+  window: Window,
+  message: string,
+  type: "info" | "success" | "fail" = "info",
+) {
+  const status = getApiKeysStatus(window);
+  if (!status) {
+    return;
+  }
+  status.value = message;
+  status.style.color =
+    type === "success"
+      ? "var(--accent-green, #168038)"
+      : type === "fail"
+        ? "var(--accent-red, #d70022)"
+        : "";
+}
+
+async function runApiKeysTest(window: Window, button: HTMLButtonElement) {
+  const s2Key = getInput(window, "semanticScholarApiKey")?.value.trim() || "";
+  const openAlexKey = getInput(window, "openalexApiKey")?.value.trim() || "";
+
+  if (!s2Key && !openAlexKey) {
+    setApiKeysStatus(window, getString("api-key-test-no-keys"), "fail");
+    return;
+  }
+
+  setPref("semanticScholarApiKey", s2Key);
+  setPref("openalexApiKey", openAlexKey);
+
+  button.disabled = true;
+  setApiKeysStatus(window, getString("api-key-test-running"));
+
+  try {
+    const parts: string[] = [];
+    let failed = false;
+
+    if (s2Key) {
+      const result = await verifySemanticScholarKey(s2Key);
+      parts.push(describeApiKeyResult("s2", result));
+      failed = failed || !result.ok;
+    }
+    if (openAlexKey) {
+      const result = await verifyOpenAlexKey(openAlexKey);
+      parts.push(describeApiKeyResult("openalex", result));
+      failed = failed || !result.ok;
+    }
+
+    setApiKeysStatus(window, parts.join("  "), failed ? "fail" : "success");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function describeApiKeyResult(
+  prefix: "s2" | "openalex",
+  result: ApiKeyVerifyResult,
+): string {
+  if (result.ok) {
+    return getString(`api-key-test-${prefix}-ok`);
+  }
+  switch (result.kind) {
+    case "invalid":
+      return getString(`api-key-test-${prefix}-invalid`, {
+        args: { status: String(result.status || "") },
+      });
+    case "rate-limited":
+      return getString(`api-key-test-${prefix}-ratelimited`);
+    case "http":
+      return getString(`api-key-test-${prefix}-http`, {
+        args: { status: String(result.status || "") },
+      });
+    default:
+      return getString(`api-key-test-${prefix}-network`, {
+        args: { message: result.message || "" },
+      });
   }
 }

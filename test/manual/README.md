@@ -4,14 +4,14 @@
 
 ## 测试文件
 
-| 文件 | 用途 |
-|---|---|
-| `clipboard_batch_mixed.txt` | 混合 DOI、URL、BibTeX、arXiv、PMID、普通引文，测试批量解析和多源元数据补全 |
-| `quality_edge_cases.bib` | 字段质量检查：缺标题、无效 DOI、未来年份、旧年份、页码异常、期刊缺失、类型可疑、作者数量异常、标题过短 |
-| `repair_retry_samples.txt` | 用于制造单条失败的输入 |
-| `repair_retry_corrections.txt` | 修复失败条目时可粘贴的 DOI / BibTeX / 手动字段 |
-| `semantic_scholar_author_queries.txt` | 作者查询、作者候选选择框、单位/代表作展示、作者论文批量导入预览 |
-| `llm_connection_test_cases.md` | 配置页 LLM 连通性、错误反馈、日志复制 |
+| 文件                                  | 用途                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `clipboard_batch_mixed.txt`           | 混合 DOI、URL、BibTeX、arXiv、PMID、普通引文，测试批量解析和多源元数据补全                             |
+| `quality_edge_cases.bib`              | 字段质量检查：缺标题、无效 DOI、未来年份、旧年份、页码异常、期刊缺失、类型可疑、作者数量异常、标题过短 |
+| `repair_retry_samples.txt`            | 用于制造单条失败的输入                                                                                 |
+| `repair_retry_corrections.txt`        | 修复失败条目时可粘贴的 DOI / BibTeX / 手动字段                                                         |
+| `semantic_scholar_author_queries.txt` | 作者查询、作者候选选择框、单位/代表作展示、作者论文批量导入预览                                        |
+| `llm_connection_test_cases.md`        | 配置页 LLM 连通性、错误反馈、日志复制                                                                  |
 
 ## 推荐测试顺序
 

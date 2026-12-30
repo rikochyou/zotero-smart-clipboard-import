@@ -1,7 +1,4 @@
-import {
-  fetchParsedCitationFromDOI,
-  ParsedCitation,
-} from "./itemCreator";
+import { fetchParsedCitationFromDOI, ParsedCitation } from "./itemCreator";
 import { ImportProgressHandler, parseCitation } from "./llmClient";
 import {
   addAbortListener,
@@ -11,6 +8,8 @@ import {
   isAbortError,
   isSignalAborted,
 } from "../utils/abort";
+import { applyApiKeyHeaders, applyOpenAlexApiKey } from "../utils/apiKeys";
+import { fetchS2, isS2RateLimitError } from "../utils/s2Request";
 
 export type MetadataSource =
   | "doi"
@@ -76,7 +75,8 @@ export async function resolveMetadataFromText(
 ): Promise<MetadataResolutionResult | null> {
   const identifiers = {
     ...extractMetadataIdentifiers(text),
-    doi: normalizeDOI(initialParsed?.doi || "") || extractDOI(text) || undefined,
+    doi:
+      normalizeDOI(initialParsed?.doi || "") || extractDOI(text) || undefined,
   };
 
   if (identifiers.doi) {
@@ -212,7 +212,9 @@ export async function resolveMetadataFromText(
 
   const sources = unique(candidates.map((candidate) => candidate.source));
   return {
-    parsed: mergeParsedCitations(candidates.map((candidate) => candidate.parsed)),
+    parsed: mergeParsedCitations(
+      candidates.map((candidate) => candidate.parsed),
+    ),
     source: sources.length > 1 ? "multi-source" : sources[0],
     sources,
     identifiers,
@@ -238,6 +240,13 @@ async function addCandidate(
     if (isAbortError(error)) {
       throw error;
     }
+    if (isS2RateLimitError(error)) {
+      onProgress?.("metadata-source-rate-limited", {
+        source: getSourceLabel(source),
+        message: error.message,
+      });
+      return;
+    }
     const message = error.message || String(error);
     onProgress?.(
       /timed out/i.test(message)
@@ -260,16 +269,34 @@ function hasUsableMetadata(
 }
 
 async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const requestURL = applyOpenAlexApiKey(url);
   const response = await fetchWithTimeout(
     (timedSignal) =>
-      fetch(url, {
-        headers: { Accept: "application/json" },
+      fetch(requestURL, {
+        headers: applyApiKeyHeaders(requestURL, {
+          Accept: "application/json",
+        }),
         signal: timedSignal,
       }),
     signal,
     METADATA_FETCH_TIMEOUT_MS,
-    getURLHost(url),
+    getURLHost(requestURL),
   );
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${text.slice(0, 500)}`);
+  }
+  return JSON.parse(text) as T;
+}
+
+/**
+ * Semantic Scholar requests go through the shared throttle/backoff (see
+ * utils/s2Request). retries: 0 means that while S2 is rate-limited we skip it
+ * and let Crossref / OpenAlex / the LLM cover the item instead of burning
+ * requests against the penalty window.
+ */
+async function fetchS2JSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetchS2(url, {}, { signal, retries: 0 });
   const text = await response.text();
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${text.slice(0, 500)}`);
@@ -402,13 +429,15 @@ async function fetchSemanticScholarById(
   signal?: AbortSignal,
 ): Promise<ParsedCitation | null> {
   const paperId = `${idType}:${encodeURIComponent(id)}`;
-  const data = await fetchJSON<any>(
+  const data = await fetchS2JSON<any>(
     `${S2_BASE_URL}/paper/${paperId}?fields=${encodeURIComponent(
       S2_PAPER_FIELDS,
     )}`,
     signal,
   );
-  return data?.paperId || data?.title ? semanticScholarPaperToParsed(data) : null;
+  return data?.paperId || data?.title
+    ? semanticScholarPaperToParsed(data)
+    : null;
 }
 
 async function searchSemanticScholar(
@@ -416,7 +445,8 @@ async function searchSemanticScholar(
   signal?: AbortSignal,
 ): Promise<ParsedCitation | null> {
   if (query.trim().length < 20) return null;
-  const data = await fetchJSON<any>(
+  // Rate limiting / 429 backoff is handled by the shared fetchS2 throttle.
+  const data = await fetchS2JSON<any>(
     `${S2_BASE_URL}/paper/search?query=${encodeURIComponent(
       query.trim().slice(0, 400),
     )}&limit=1&fields=${encodeURIComponent(S2_PAPER_FIELDS)}`,
@@ -467,7 +497,10 @@ async function fetchOpenAlexByDOI(
   signal?: AbortSignal,
 ): Promise<ParsedCitation | null> {
   const openAlexId = encodeURIComponent(`https://doi.org/${doi}`);
-  const data = await fetchJSON<any>(`${OPENALEX_BASE_URL}/${openAlexId}`, signal);
+  const data = await fetchJSON<any>(
+    `${OPENALEX_BASE_URL}/${openAlexId}`,
+    signal,
+  );
   return data?.id || data?.title ? openAlexWorkToParsed(data) : null;
 }
 
