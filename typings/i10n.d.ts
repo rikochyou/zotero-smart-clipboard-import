@@ -179,6 +179,7 @@ export type FluentMessageId =
   | 'import-dialog-step-metadata-source-hit'
   | 'import-dialog-step-metadata-source-miss'
   | 'import-dialog-step-metadata-source-query'
+  | 'import-dialog-step-metadata-source-rate-limited'
   | 'import-dialog-step-metadata-source-timeout'
   | 'import-dialog-step-save-item'
   | 'import-dialog-step-url'

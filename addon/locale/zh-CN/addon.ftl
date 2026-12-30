@@ -301,6 +301,7 @@ s2-author-paper-year-unknown = 年份未知
 
 import-dialog-step-metadata-source-timeout = 查询元数据源超时：{ $source }。{ $message }。将继续尝试下一个来源。
 import-dialog-step-metadata-source-error = 查询元数据源失败：{ $source }。{ $message }。将继续尝试下一个来源。
+import-dialog-step-metadata-source-rate-limited = 元数据源被限流：{ $source }。{ $message } 改用其他来源。
 import-dialog-step-doi-timeout = doi.org 查询超时：{ $message }。将继续尝试 Crossref / Semantic Scholar / OpenAlex。
 
 import-dialog-parse-scheduled = 解析任务已启动，正在准备第 1 条。日志会显示正在查询的数据库和超时原因。

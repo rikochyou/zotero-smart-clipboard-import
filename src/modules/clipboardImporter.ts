@@ -3666,6 +3666,21 @@ function reportProgressStage(
         "fail",
       );
       break;
+    case "metadata-source-rate-limited":
+      updateDialogStatus(
+        dialog,
+        formatMessage(
+          getString("import-dialog-step-metadata-source-rate-limited", {
+            args: {
+              source: value("source"),
+              message: value("message"),
+            },
+          }),
+        ),
+        undefined,
+        "info",
+      );
+      break;
     case "metadata-llm-fallback":
       updateDialogStatus(
         dialog,

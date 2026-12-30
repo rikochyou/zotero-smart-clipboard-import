@@ -3,7 +3,7 @@ import { ParsedCitation } from "./itemCreator";
 import { openParsedCitationPreview } from "./clipboardImporter";
 import { ImportProgressHandler } from "./llmClient";
 import { getString } from "../utils/locale";
-import { applyApiKeyHeaders } from "../utils/apiKeys";
+import { fetchS2 } from "../utils/s2Request";
 import { isWindowAlive } from "../utils/window";
 
 const S2_BASE_URL = "https://api.semanticscholar.org/graph/v1";
@@ -599,14 +599,19 @@ async function semanticScholarFetch<T>(
   url: string,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    headers: applyApiKeyHeaders(url, {
-      Accept: "application/json",
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...(init?.headers || {}),
-    } as Record<string, string>) as HeadersInit,
-  });
+  // S2 is the only source here, so wait out 429 cooldowns and retry (retries: 2)
+  // rather than skipping. Spacing/backoff is handled by the shared throttle.
+  const response = await fetchS2(
+    url,
+    {
+      ...init,
+      headers: {
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...((init?.headers as Record<string, string>) || {}),
+      },
+    },
+    { retries: 2 },
+  );
 
   const text = await response.text();
   if (!response.ok) {

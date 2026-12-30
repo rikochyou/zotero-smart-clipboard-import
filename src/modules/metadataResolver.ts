@@ -9,6 +9,7 @@ import {
   isSignalAborted,
 } from "../utils/abort";
 import { applyApiKeyHeaders, applyOpenAlexApiKey } from "../utils/apiKeys";
+import { fetchS2, isS2RateLimitError } from "../utils/s2Request";
 
 export type MetadataSource =
   | "doi"
@@ -239,6 +240,13 @@ async function addCandidate(
     if (isAbortError(error)) {
       throw error;
     }
+    if (isS2RateLimitError(error)) {
+      onProgress?.("metadata-source-rate-limited", {
+        source: getSourceLabel(source),
+        message: error.message,
+      });
+      return;
+    }
     const message = error.message || String(error);
     onProgress?.(
       /timed out/i.test(message)
@@ -274,6 +282,21 @@ async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
     METADATA_FETCH_TIMEOUT_MS,
     getURLHost(requestURL),
   );
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${text.slice(0, 500)}`);
+  }
+  return JSON.parse(text) as T;
+}
+
+/**
+ * Semantic Scholar requests go through the shared throttle/backoff (see
+ * utils/s2Request). retries: 0 means that while S2 is rate-limited we skip it
+ * and let Crossref / OpenAlex / the LLM cover the item instead of burning
+ * requests against the penalty window.
+ */
+async function fetchS2JSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetchS2(url, {}, { signal, retries: 0 });
   const text = await response.text();
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${text.slice(0, 500)}`);
@@ -406,7 +429,7 @@ async function fetchSemanticScholarById(
   signal?: AbortSignal,
 ): Promise<ParsedCitation | null> {
   const paperId = `${idType}:${encodeURIComponent(id)}`;
-  const data = await fetchJSON<any>(
+  const data = await fetchS2JSON<any>(
     `${S2_BASE_URL}/paper/${paperId}?fields=${encodeURIComponent(
       S2_PAPER_FIELDS,
     )}`,
@@ -422,7 +445,8 @@ async function searchSemanticScholar(
   signal?: AbortSignal,
 ): Promise<ParsedCitation | null> {
   if (query.trim().length < 20) return null;
-  const data = await fetchJSON<any>(
+  // Rate limiting / 429 backoff is handled by the shared fetchS2 throttle.
+  const data = await fetchS2JSON<any>(
     `${S2_BASE_URL}/paper/search?query=${encodeURIComponent(
       query.trim().slice(0, 400),
     )}&limit=1&fields=${encodeURIComponent(S2_PAPER_FIELDS)}`,

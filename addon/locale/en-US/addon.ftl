@@ -301,6 +301,7 @@ s2-author-paper-year-unknown = unknown year
 
 import-dialog-step-metadata-source-timeout = Metadata source timed out: { $source }. { $message }. Continuing with the next source.
 import-dialog-step-metadata-source-error = Metadata source failed: { $source }. { $message }. Continuing with the next source.
+import-dialog-step-metadata-source-rate-limited = Metadata source rate-limited: { $source }. { $message } Using the other sources instead.
 import-dialog-step-doi-timeout = doi.org timed out: { $message }. Continuing with Crossref / Semantic Scholar / OpenAlex.
 
 import-dialog-parse-scheduled = Parse task started. Preparing item 1. The log will show which database is being queried and any timeout reason.
