@@ -10,6 +10,8 @@ declare namespace _ZoteroTypes {
       "llmEndpoint": string;
       "llmApiKey": string;
       "llmModel": string;
+      "semanticScholarApiKey": string;
+      "openalexApiKey": string;
     };
   }
 }

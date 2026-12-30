@@ -3,6 +3,7 @@ import { ParsedCitation } from "./itemCreator";
 import { openParsedCitationPreview } from "./clipboardImporter";
 import { ImportProgressHandler } from "./llmClient";
 import { getString } from "../utils/locale";
+import { applyApiKeyHeaders } from "../utils/apiKeys";
 import { isWindowAlive } from "../utils/window";
 
 const S2_BASE_URL = "https://api.semanticscholar.org/graph/v1";
@@ -588,11 +589,14 @@ async function semanticScholarFetch<T>(
 ): Promise<T> {
   const response = await fetch(url, {
     ...init,
-    headers: {
-      Accept: "application/json",
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...(init?.headers || {}),
-    } as HeadersInit,
+    headers: applyApiKeyHeaders(
+      url,
+      {
+        Accept: "application/json",
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(init?.headers || {}),
+      } as Record<string, string>,
+    ) as HeadersInit,
   });
 
   const text = await response.text();

@@ -11,6 +11,7 @@ import {
   isAbortError,
   isSignalAborted,
 } from "../utils/abort";
+import { applyApiKeyHeaders, applyOpenAlexApiKey } from "../utils/apiKeys";
 
 export type MetadataSource =
   | "doi"
@@ -260,15 +261,18 @@ function hasUsableMetadata(
 }
 
 async function fetchJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const requestURL = applyOpenAlexApiKey(url);
   const response = await fetchWithTimeout(
     (timedSignal) =>
-      fetch(url, {
-        headers: { Accept: "application/json" },
+      fetch(requestURL, {
+        headers: applyApiKeyHeaders(requestURL, {
+          Accept: "application/json",
+        }),
         signal: timedSignal,
       }),
     signal,
     METADATA_FETCH_TIMEOUT_MS,
-    getURLHost(url),
+    getURLHost(requestURL),
   );
   const text = await response.text();
   if (!response.ok) {
